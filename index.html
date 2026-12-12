@@ -1,0 +1,188 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#090909">
+<title>MORGENSHTERN RADIO</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#090909;color:#f5f3ef;
+ font-family:-apple-system,BlinkMacSystemFont,Arial,sans-serif;
+ min-height:100vh;padding:25px 20px;
+}
+.app{max-width:480px;margin:auto}
+.top{display:flex;justify-content:space-between;align-items:center}
+.logo{font-size:12px;letter-spacing:4px;color:#999}
+.star{border:1px solid #555;border-radius:12px;padding:10px 15px}
+h1{text-align:center;font-size:34px;letter-spacing:2px;margin:32px 0 5px}
+.subtitle{text-align:center;color:#aaa;font-size:13px;letter-spacing:3px}
+.online{text-align:center;color:#b8d5e5;margin:18px}
+.cover{
+ margin:30px auto 25px;width:100%;aspect-ratio:1;
+ border-radius:17px;overflow:hidden;
+ background:radial-gradient(circle at 50% 40%,#777,#292929 40%,#080808 75%);
+ display:flex;align-items:center;justify-content:center;
+ border:1px solid #555;
+ box-shadow:0 15px 50px #000;
+}
+.cover span{
+ font-family:Georgia,serif;font-size:100px;
+ font-weight:bold;color:#d7d7d7;
+ text-shadow:4px 5px 15px #000;
+}
+.track{text-align:center}
+.track h2{font-size:27px;margin:10px 0}
+.track p{color:#aaa;margin:8px}
+.progress{margin:28px 0}
+.times{display:flex;justify-content:space-between;color:#aaa;font-size:12px}
+.line{height:4px;background:#444;border-radius:5px;margin:12px 0}
+.line div{height:100%;width:0;background:#ddd;border-radius:5px}
+.controls{display:flex;justify-content:center;align-items:center;gap:40px;margin:30px 0}
+.controls button{
+ background:none;border:0;color:#eee;font-size:30px;
+}
+.play{
+ width:82px;height:82px;border-radius:50%;
+ background:linear-gradient(145deg,#fff,#aaa)!important;
+ color:#111!important;font-size:30px!important;
+ box-shadow:0 5px 25px #000;
+}
+.actions{display:flex;justify-content:space-around;margin:25px 0}
+.actions button{
+ background:#171717;color:#ddd;border:1px solid #444;
+ border-radius:12px;padding:12px 18px;font-size:14px;
+}
+.section{border-top:1px solid #333;margin-top:30px;padding-top:20px}
+.section h3{letter-spacing:2px;font-size:14px;color:#aaa}
+.song{
+ display:flex;align-items:center;justify-content:space-between;
+ padding:15px 10px;border-bottom:1px solid #292929;
+ cursor:pointer;
+}
+.song small{display:block;color:#888;margin-top:5px}
+.song.active{color:#ddd}
+.song button{background:none;border:0;color:#aaa;font-size:20px}
+.footer{text-align:center;color:#555;font-size:10px;letter-spacing:3px;margin:35px 0}
+button{cursor:pointer}
+</style>
+</head>
+<body>
+<div class="app">
+ <div class="top">
+  <div class="logo">INDEPENDENT RADIO</div>
+  <div class="star">★ <span id="likes">0</span></div>
+ </div>
+
+ <h1>MORGENSHTERN</h1>
+ <div class="subtitle">RADIO</div>
+ <div class="online">● RADIO EXPERIENCE</div>
+
+ <div class="cover"><span>M</span></div>
+
+ <div class="track">
+  <h2 id="title">Выбери трек</h2>
+  <p>MORGENSHTERN</p>
+  <p style="font-size:12px;letter-spacing:2px">NOW PLAYING</p>
+ </div>
+
+ <div class="progress">
+  <div class="times">
+   <span id="current">0:00</span>
+   <span id="duration">0:00</span>
+  </div>
+  <div class="line"><div id="bar"></div></div>
+ </div>
+
+ <div class="controls">
+  <button onclick="previous()">|◀</button>
+  <button class="play" id="play" onclick="toggle()">▶</button>
+  <button onclick="next()">▶|</button>
+ </div>
+
+ <div class="actions">
+  <button onclick="like()">♡ Лайк</button>
+  <button onclick="showPlaylist()">☰ Плейлист</button>
+ </div>
+
+ <div class="section" id="playlist">
+  <h3>YOUR PLAYLIST</h3>
+  <div id="songs"></div>
+ </div>
+
+ <div class="footer">MORGENSHTERN RADIO · LUX EDITION</div>
+</div>
+
+<audio id="audio"></audio>
+
+<script>
+const tracks=[
+ "CADILLAC",
+ "ICE",
+ "CRISTAL & МОЁТ",
+ "EL PROBLEMA",
+ "LAST ONE"
+];
+let index=-1;
+let likes=0;
+const audio=document.getElementById('audio');
+
+function render(){
+ document.getElementById('songs').innerHTML=tracks.map((t,i)=>
+ `<div class="song ${i===index?'active':''}" onclick="selectTrack(${i})">
+ <div><strong>${t}</strong><small>MORGENSHTERN</small></div>
+ <button>▶</button>
+ </div>`).join('');
+}
+function selectTrack(i){
+ index=i;
+ document.getElementById('title').textContent=tracks[i];
+ audio.pause();
+ audio.removeAttribute('src');
+ audio.load();
+ document.getElementById('play').textContent='▶';
+ render();
+ alert('Трек выбран! Источник воспроизведения подключим отдельно.');
+}
+function toggle(){
+ if(!audio.src){
+  alert('Сначала подключим официальный источник музыки.');
+  return;
+ }
+ if(audio.paused){
+  audio.play();
+  document.getElementById('play').textContent='Ⅱ';
+ }else{
+  audio.pause();
+  document.getElementById('play').textContent='▶';
+ }
+}
+function next(){selectTrack((index+1+tracks.length)%tracks.length)}
+function previous(){selectTrack((index-1+tracks.length)%tracks.length)}
+function like(){
+ likes++;
+ document.getElementById('likes').textContent=likes;
+}
+function showPlaylist(){
+ document.getElementById('playlist').scrollIntoView({behavior:'smooth'});
+}
+audio.addEventListener('timeupdate',()=>{
+ if(audio.duration){
+  document.getElementById('current').textContent=
+   format(audio.currentTime);
+  document.getElementById('duration').textContent=
+   format(audio.duration);
+  document.getElementById('bar').style.width=
+   (audio.currentTime/audio.duration*100)+'%';
+ }
+});
+function format(s){
+ return Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
+}
+audio.addEventListener('ended',next);
+render();
+</script>
+</body>
+</html>
